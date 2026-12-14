@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-08-13T00:00:00",
+  "total_runs": 0,
+  "successful_runs": 0,
+  "lessons": {
+    "researcher": [],
+    "coder": [],
+    "critic": [],
+    "general": []
+  },
+  "error_patterns": [],
+  "success_patterns": [],
+  "graph": {
+    "nodes": {},
+    "edges": []
+  }
+}
