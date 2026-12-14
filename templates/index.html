@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Agency Control Panel</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #252525;
+            --accent: #00d4aa;
+            --accent-hover: #00b894;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --success: #00e676;
+            --error: #ff5252;
+            --warning: #ffab40;
+            --analyst-color: #4fc3f7;
+            --coder-color: #a1887f;
+            --techlead-color: #90a4ae;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--accent), #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-secondary);
+        }
+
+        .agents-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .agents-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .agent-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+
+        .agent-card.analyst { border-top: 3px solid var(--analyst-color); }
+        .agent-card.coder { border-top: 3px solid var(--coder-color); }
+        .agent-card.techlead { border-top: 3px solid var(--techlead-color); }
+
+        .agent-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .agent-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .agent-card .role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .agent-card .status {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .agent-card .status.idle { background: #333; color: #888; }
+        .agent-card .status.working { background: var(--warning); color: #000; }
+        .agent-card .status.done { background: var(--success); color: #000; }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Вкладки для агентов */
+        .agent-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .agent-tab {
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+        }
+
+        .agent-tab:hover {
+            background: var(--bg-secondary);
+        }
+
+        .agent-tab.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .agent-tab.analyst-tab.active { background: var(--analyst-color); }
+        .agent-tab.coder-tab.active { background: var(--coder-color); }
+        .agent-tab.techlead-tab.active { background: var(--techlead-color); }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Форма задачи */
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-group textarea,
+        .form-group input {
+            background: var(--bg-secondary);
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea.agent-task {
+            min-height: 100px;
+            border-left: 3px solid;
+        }
+
+        .form-group textarea.agent-task.analyst { border-left-color: var(--analyst-color); }
+        .form-group textarea.agent-task.coder { border-left-color: var(--coder-color); }
+        .form-group textarea.agent-task.techlead { border-left-color: var(--techlead-color); }
+
+        .btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: var(--error);
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Статус выполнения */
+        .status-box {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #444;
+        }
+
+        .status-box.running {
+            border-left-color: var(--warning);
+        }
+
+        .status-box.success {
+            border-left-color: var(--success);
+        }
+
+        .status-box.error {
+            border-left-color: var(--error);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.idle { background: #444; }
+        .status-badge.running { background: var(--warning); color: #000; }
+        .status-badge.success { background: var(--success); color: #000; }
+        .status-badge.error { background: var(--error); }
+
+        .progress-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .agent-status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .agent-status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .agent-status-item .agent-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .agent-status-item .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot.idle { background: #555; }
+        .dot.working { background: var(--warning); }
+        .dot.done { background: var(--success); }
+
+        .result-text {
+            background: #111;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* История */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            transition: border-color 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: #444;
+        }
+
+        .history-item.success {
+            border-left: 3px solid var(--success);
+        }
+
+        .history-item.error {
+            border-left: 3px solid var(--error);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-task {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .history-agents {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .history-agent-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #333;
+        }
+
+        .history-agent-badge.analyst { background: var(--analyst-color); color: #000; }
+        .history-agent-badge.coder { background: var(--coder-color); color: #000; }
+        .history-agent-badge.techlead { background: var(--techlead-color); color: #000; }
+
+        .history-result {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #333;
+        }
+
+        /* Анимация загрузки */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #333;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Уведомления */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--error); }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-switch button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-switch button.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SEO Agency Control Panel</h1>
+            <p>Веб-интерфейс для управления конгломератом AI-агентов</p>
+        </header>
+
+        <!-- Карточки агентов -->
+        <div class="agents-bar">
+            <div class="agent-card analyst">
+                <div class="agent-icon">🔍</div>
+                <h3>Аналитик</h3>
+                <div class="role">SEO-исследователь</div>
+                <div class="status idle" id="analystStatus">Ожидание</div>
+            </div>
+            <div class="agent-card coder">
+                <div class="agent-icon">💻</div>
+                <h3>Кодер</h3>
+                <div class="role">Python-разработчик</div>
+                <div class="status idle" id="coderStatus">Ожидание</div>
+            </div>
+            <div class="agent-card techlead">
+                <div class="agent-icon">🛡️</div>
+                <h3>Техлид</h3>
+                <div class="role">QA-Автоматизатор</div>
+                <div class="status idle" id="techleadStatus">Ожидание</div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <h3>Всего запусков</h3>
+                <div class="value">{{ total_runs }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Успешных запусков</h3>
+                <div class="value">{{ successful_runs }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>{% if current_provider in ['lm_studio', 'nvidia_nim', 'openrouter'] %}LLM-провайдер{% else %}API-ключ{% endif %}</h3>
+                {% if current_provider == 'lm_studio' %}
+                    <div class="value" style="font-size: 1.1rem; color:var(--success);">
+                        🖥 LM Studio
+                    </div>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:4px;">
+                        Локальный сервер, ключ не требуется
+                    </div>
+                {% elif current_provider == 'nvidia_nim' %}
+                    <div class="value" style="font-size: 1.1rem; {% if not nvidia_api_key_set %}color:var(--error);{% else %}color:#76b900;{% endif %}">
+                        🟢 NVIDIA NIM
+                    </div>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:4px;">
+                        {% if nvidia_api_key_set %}Ключ: {{ nvidia_api_key_mask }}{% else %}Ключ НЕ ЗАДАН{% endif %}<br>
+                        Модель: <span style="color:var(--accent);">{{ current_model }}</span>
+                    </div>
+                {% elif current_provider == 'openrouter' %}
+                    <div class="value" style="font-size: 1.1rem; {% if not openrouter_api_key_set %}color:var(--error);{% else %}color:#a78bfa;{% endif %}">
+                        🌐 OpenRouter
+                    </div>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:4px;">
+                        {% if openrouter_api_key_set %}Ключ: {{ openrouter_api_key_mask }}{% else %}Ключ НЕ ЗАДАН{% endif %}<br>
+                        Модель: <span style="color:var(--accent);">{{ current_model }}</span>
+                    </div>
+                {% else %}
+                    <div class="value" style="font-size: 1.1rem; {% if not api_key_set %}color:var(--error);{% endif %}">
+                        {% if api_key_set %}{{ api_key_mask }}{% else %}НЕ ЗАДАН{% endif %}
+                    </div>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:4px;">
+                        Модель: <span style="color:var(--accent);">{{ current_model }}</span>
+                    </div>
+                {% endif %}
+                <button class="btn" style="margin-top:8px; padding:4px 10px; font-size:.8rem;"
+                        onclick="openSettings()">Настройки</button>
+            </div>
+            <div class="stat-card">
+                <h3>Сегодня / месяц</h3>
+                <div class="value" style="font-size: 1rem;" id="usageInline">
+                    {{ limits.daily_used }} запр.{% if limits.daily_limit %} / {{ limits.daily_limit }}{% endif %}<br>
+                    <span style="font-size:.9rem;color:var(--text-secondary);">
+                        {{ limits.monthly_used }} ток.{% if limits.monthly_limit %} / {{ limits.monthly_limit }}{% endif %}
+                    </span>
+                </div>
+                {% if limits.daily_exceeded or limits.monthly_exceeded %}
+                <div style="color:var(--error);font-size:.85rem;margin-top:6px;">⚠ Лимит превышен</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Модалка настроек -->
+        <div id="settingsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1000; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
+            <div style="background:var(--bg-card); border:1px solid #333; border-radius:12px; padding:30px; max-width:520px; width:90%; max-height:calc(100vh - 40px); overflow-y:auto;">
+                <h2 style="margin-bottom:15px;">⚙️ Настройки</h2>
+                <p style="color:var(--text-secondary); font-size:.9rem; margin-bottom:18px;">
+                    Ключ шифруется локально (Fernet). Мастер-ключ хранится в ~/.agency_master
+                    и не попадает в архивы проекта.
+                </p>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label for="settingsApiKey" style="color:var(--text-secondary); font-size:.9rem;">API-ключ Dashscope (Qwen)</label>
+                    <input type="password" id="settingsApiKey" placeholder="sk-..."
+                           style="width:100%; padding:10px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid #333; border-radius:6px;">
+                    <div id="settingsCurrentKey" style="font-size:.8rem; color:var(--text-secondary); margin-top:6px;"></div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label for="settingsModel" style="color:var(--text-secondary); font-size:.9rem;">LLM-модель</label>
+                    <select id="settingsModel"
+                            style="width:100%; padding:10px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid #333; border-radius:6px; font-size:.9rem;">
+                        <!-- Опции подгружаются из /api/settings динамически -->
+                    </select>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:6px;">
+                        Смени модель, когда у текущей закончится квота. В списке только модели,
+                        подходящие для работы в агентном режиме (с tool-calling).
+                    </div>
+                </div>
+
+                <!-- Выбор провайдера -->
+<div class="form-group" style="margin-bottom:15px; background:linear-gradient(135deg, var(--bg-secondary), #1e2a26); padding:14px; border-radius:8px; border:1px solid var(--accent);">
+    <label style="font-weight:600; color:var(--accent); margin-bottom:8px; display:block;">🌐 LLM-провайдер</label>
+    <select id="settingsProvider"
+    style="width:100%; padding:10px; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--accent); border-radius:6px; font-size:.9rem; margin-bottom:10px;">
+    <!-- Опции подгружаются из /api/settings -->
+</select>
+<div id="providerDescription" style="font-size:.8rem; color:var(--text-secondary); padding:8px; background:var(--bg-primary); border-radius:4px;">
+    <!-- Описание провайдера -->
+</div>
+</div>
+
+<!-- Настройки LM Studio -->
+<div id="lmStudioSettings" style="margin-bottom:15px; background:linear-gradient(135deg, #1a2332, #151c2e); padding:14px; border-radius:8px; border:1px solid #4a6fa5;">
+    <label style="font-weight:600; color:#6bb3ff; margin-bottom:10px; display:block;">🖥️ LM Studio (локальная модель)</label>
+
+    <div style="margin-bottom:10px;">
+        <label for="settingsLMStudioUrl" style="color:#a0c0e0; font-size:.85rem; display:block; margin-bottom:4px;">URL сервера LM Studio</label>
+        <input type="text" id="settingsLMStudioUrl" placeholder="http://127.0.0.1:1234/v1"
+        style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a6fa5; border-radius:4px; font-size:.85rem;">
+    </div>
+
+    <div style="margin-bottom:10px;">
+        <label for="settingsLMStudioModel" style="color:#a0c0e0; font-size:.85rem; display:block; margin-bottom:4px;">Имя модели в LM Studio</label>
+        <input type="text" id="settingsLMStudioModel" placeholder="qwen/qwen3.5-7b-instruct"
+        style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a6fa5; border-radius:4px; font-size:.85rem;">
+        <div style="font-size:.7rem; color:#80a0c0; margin-top:4px;">
+            Модель должна быть загружена и активна в LM Studio (оставьте пустым для автоопределения).
+        </div>
+    </div>
+
+    <button type="button" id="checkLMStudioBtn" onclick="checkLMStudio()"
+    style="width:100%; padding:8px; background:#254060; color:#80a0c0; border:1px solid #4a6fa5; border-radius:4px; cursor:pointer; font-size:.85rem;">
+    Проверить доступность LM Studio
+    </button>
+    <div id="lmStudioStatus" style="font-size:.75rem; margin-top:6px; color:#80a0c0;"></div>
+
+    <div style="margin-top:12px; padding:8px; background:#2a1f0e; border-left:3px solid #ffab40; border-radius:4px; font-size:.75rem; color:#e0c080;">
+        ⚠️ <b>Совет по выбору модели:</b> для агентских задач (с tool-calling)
+        используй обычные instruct-модели — <b>Qwen2.5-7B-Instruct</b>,
+        <b>Llama-3.1-8B-Instruct</b>, <b>Mistral-7B-Instruct</b>.
+        <br><br>
+        <b>Не используй</b> reasoning-модели (DeepSeek R1, QwQ, o1-style) —
+        они тратят минуты на «мышление» на каждом шаге, и CrewAI с большим
+        контекстом будет упираться в таймаут (даже 10-минутный).
+        <br><br>
+        Таймаут для LM Studio в Agenty — 10 минут на ответ, но с reasoning-моделями
+        и контекстом 10к+ токенов этого не хватает.
+    </div>
+</div>
+
+<!-- Настройки NVIDIA NIM -->
+<div id="nvidiaSettings" style="display:none; margin-bottom:15px; background:linear-gradient(135deg, #1a2e1a, #15261c); padding:14px; border-radius:8px; border:1px solid #76b900;">
+    <label style="font-weight:600; color:#76b900; margin-bottom:10px; display:block;">🟢 NVIDIA NIM</label>
+
+    <div style="margin-bottom:10px;">
+        <label for="settingsNvidiaApiKey" style="color:#a8d75c; font-size:.85rem; display:block; margin-bottom:4px;">API-ключ NVIDIA NIM</label>
+        <input type="password" id="settingsNvidiaApiKey" placeholder="nvapi-..."
+        style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #76b900; border-radius:4px; font-size:.85rem;">
+        <div id="nvidiaKeyStatus" style="font-size:.7rem; color:#a8d75c; margin-top:4px;">
+            <!-- Статус ключа -->
+        </div>
+    </div>
+
+    <div style="padding:8px; background:#15261c; border-radius:4px; font-size:.75rem; color:#a8d75c; line-height:1.5;">
+        Получите бесплатный API-ключ на
+        <a href="https://build.nvidia.com/settings/api-keys" target="_blank" style="color:#76b900; text-decoration:underline;">build.nvidia.com/settings/api-keys</a>
+        (нужен NVIDIA-аккаунт, регистрация бесплатная).
+        <br><br>
+        После сохранения ключа используется модель из списка «LLM-модель» выше —
+        выбирайте модели с префиксом <code style="background:#0a1410; padding:1px 4px; border-radius:3px;">nvidia_nim/</code>
+        (например <code style="background:#0a1410; padding:1px 4px; border-radius:3px;">nvidia_nim/deepseek-ai/deepseek-r1</code>).
+        <br><br>
+        Endpoint: <code style="background:#0a1410; padding:1px 4px; border-radius:3px;">https://integrate.api.nvidia.com/v1</code>
+        (фиксированный, изменению не подлежит).
+    </div>
+</div>
+
+<!-- Настройки OpenRouter -->
+<div id="openrouterSettings" style="display:none; margin-bottom:15px; background:linear-gradient(135deg, #1f1a2e, #1a162a); padding:14px; border-radius:8px; border:1px solid #a78bfa;">
+    <label style="font-weight:600; color:#a78bfa; margin-bottom:10px; display:block;">🌐 OpenRouter</label>
+
+    <div style="margin-bottom:12px;">
+        <label for="settingsOpenrouterApiKey" style="color:#c4b5fd; font-size:.85rem; display:block; margin-bottom:4px;">API-ключ OpenRouter</label>
+        <input type="password" id="settingsOpenrouterApiKey" placeholder="sk-or-v1-..."
+        style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #a78bfa; border-radius:4px; font-size:.85rem;">
+        <div id="openrouterKeyStatus" style="font-size:.7rem; color:#c4b5fd; margin-top:4px;">
+            <!-- Статус ключа -->
+        </div>
+    </div>
+
+    <!-- Динамический список бесплатных моделей с openrouter.ai/api/v1/models.
+         Подгружается при открытии Настроек когда выбран openrouter. Кэш на бэке 1ч.
+         Если выбрано — этот select определяет модель (вместо общего settingsModel).
+         Чекбокс "только tool-calling" фильтрует проблемные модели. -->
+    <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label for="settingsOpenrouterFreeModel" style="color:#c4b5fd; font-size:.85rem; font-weight:600;">
+                Бесплатные модели OpenRouter (актуальный список)
+            </label>
+            <button type="button" onclick="reloadOpenrouterFreeModels()"
+                    style="font-size:.7rem; padding:3px 8px; background:#2a1f44; color:#c4b5fd; border:1px solid #a78bfa; border-radius:3px; cursor:pointer;">
+                ↻ Обновить
+            </button>
+        </div>
+        <select id="settingsOpenrouterFreeModel"
+                style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #a78bfa; border-radius:4px; font-size:.85rem;">
+            <option value="">— Загрузка списка... —</option>
+        </select>
+        <div id="openrouterFreeStatus" style="font-size:.7rem; color:#c4b5fd; margin-top:4px;">
+            <!-- Статус: "Загружено N моделей, кэш свежий" / "Сеть недоступна" -->
+        </div>
+
+        <label style="display:flex; align-items:center; gap:6px; margin-top:8px; cursor:pointer; font-size:.78rem; color:#c4b5fd;">
+            <input type="checkbox" id="settingsOpenrouterToolsOnly" checked
+                   onchange="renderOpenrouterFreeModels()" style="cursor:pointer;">
+            Только модели с поддержкой tool-calling (рекомендуется для агентских задач)
+        </label>
+
+        <div style="font-size:.7rem; color:#c4b5fd; margin-top:6px; line-height:1.4;">
+            ⚠ Модели с пометкой <span style="color:#ffab40;">⚠</span> не имеют официальной поддержки tool-calling —
+            CrewAI может работать с ними нестабильно (галлюцинации выполнения тулз).
+        </div>
+    </div>
+
+    <!-- Поле для ручного ввода модели OpenRouter.
+         Используется только если выбран вариант "— Не из списка / ввести вручную —"
+         в дропдауне выше. Так пользователь может явно использовать модель которой
+         нет в свежем списке (платная, экспериментальная и т.п.). -->
+    <div id="openrouterCustomModelBlock" style="margin-bottom:12px; display:none;">
+        <label for="settingsOpenrouterCustomModel" style="color:#c4b5fd; font-size:.85rem; display:block; margin-bottom:4px;">
+            ID модели OpenRouter (vendor/model[:free])
+        </label>
+        <input type="text" id="settingsOpenrouterCustomModel" placeholder="например: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #a78bfa; border-radius:4px; font-size:.85rem; font-family:Consolas,monospace;">
+        <div style="font-size:.7rem; color:#c4b5fd; margin-top:4px; line-height:1.4;">
+            Полный список моделей: <a href="https://openrouter.ai/models" target="_blank" style="color:#a78bfa; text-decoration:underline;">openrouter.ai/models</a>.
+            Префикс <code style="background:#0a1410; padding:1px 4px; border-radius:3px;">openrouter/</code> добавится автоматически.
+        </div>
+    </div>
+
+    <div style="padding:8px; background:#1a162a; border-radius:4px; font-size:.75rem; color:#c4b5fd; line-height:1.5;">
+        Получите ключ на
+        <a href="https://openrouter.ai/settings/keys" target="_blank" style="color:#a78bfa; text-decoration:underline;">openrouter.ai/settings/keys</a>
+        (нужна регистрация, можно через Google).
+        <br><br>
+        <b>Лимиты бесплатных моделей</b> (применяются ко всем <code>:free</code> вместе):
+        <br>• 20 запросов в минуту
+        <br>• 50 запросов в день при балансе на счёте &lt; 10$
+        <br>• 1000 запросов в день при балансе ≥ 10$
+        <br><br>
+        Endpoint: <code style="background:#0a1410; padding:1px 4px; border-radius:3px;">https://openrouter.ai/api/v1</code>
+        (фиксированный).
+    </div>
+</div>
+
+<!-- Авто-переключение моделей при 403 AllocationQuota.
+     Работает ТОЛЬКО для Dashscope (Alibaba). Для остальных провайдеров
+     этот механизм бесполезен или вреден (см. подсказку, появляющуюся
+     при выборе не-Dashscope провайдера). -->
+                <div id="fallbackBlock" class="form-group" style="margin-bottom:15px; background:var(--bg-secondary); padding:12px; border-radius:6px; border:1px solid #333;">
+                    <!-- Шапка-предупреждение, видна только когда провайдер не Dashscope.
+                         Управляется JS (fallbackProviderHint). -->
+                    <div id="fallbackProviderHint" style="display:none; margin:-12px -12px 10px -12px; padding:10px 12px; background:#1f2a14; border-bottom:1px solid #5a7a32; border-radius:6px 6px 0 0; font-size:.78rem; color:#c5e07f; line-height:1.5;">
+                        ℹ <b>Эта настройка работает только с Dashscope (Alibaba Cloud).</b>
+                        <br>Для текущего провайдера авто-переключение неактуально:
+                        <span id="fallbackProviderHintReason"></span>
+                    </div>
+
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:var(--text-primary);">
+                        <input type="checkbox" id="settingsFallbackEnabled" style="width:16px; height:16px; cursor:pointer;">
+                        Авто-переключение моделей при исчерпании квоты
+                    </label>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-top:6px; margin-bottom:10px;">
+                        Когда у текущей модели кончится бесплатная квота (403), система
+                        автоматически переключится на следующую модель из цепочки и
+                        продолжит задачу. Контекст агента сохраняется — задача не начинается
+                        с нуля.
+                    </div>
+                    <div style="margin-bottom:10px; padding:8px; background:#2a1f0e; border-left:3px solid #ffab40; border-radius:4px; font-size:.72rem; color:#e0c080; line-height:1.5;">
+                        ⚠ <b>Внимание:</b> убедитесь что ВСЕ модели из цепочки активированы
+                        на вашем API-ключе. Если хотя бы одна недоступна (например
+                        qwen-turbo не активирован) — при переключении на неё система
+                        упадёт с ошибкой <code>model_not_found</code>. Лучше держать
+                        в цепочке только проверенные модели или отключить fallback.
+                    </div>
+                    <label for="settingsFallbackChain" style="color:var(--text-secondary); font-size:.85rem;">
+                        Цепочка моделей (от первой к последней через запятую):
+                    </label>
+                    <input type="text" id="settingsFallbackChain" placeholder="qwen-turbo, qwen-flash, qwen-plus, qwen-max"
+                           style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #333; border-radius:4px; font-family:Consolas,monospace; font-size:.85rem; margin-top:4px;">
+                    <div style="font-size:.7rem; color:var(--text-secondary); margin-top:6px;">
+                        По умолчанию: turbo → flash → plus → max (от экономных к дорогим).
+                        Модели должны быть из списка выше. Неизвестные коды будут отфильтрованы.
+                    </div>
+                </div>
+
+                <!-- ============ EMAIL-ДОСТАВКА ОТЧЁТОВ ============ -->
+                <div class="form-group" style="margin-bottom:15px; background:linear-gradient(135deg, #1a2330, #15202c); padding:14px; border-radius:8px; border:1px solid #4a7ba6;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#7eb3e0; margin-bottom:6px;">
+                        <input type="checkbox" id="settingsEmailEnabled" style="width:16px; height:16px; cursor:pointer;">
+                        📧 Отправлять отчёты на email
+                    </label>
+                    <div style="font-size:.75rem; color:var(--text-secondary); margin-bottom:10px;">
+                        После завершения скила готовый отчёт (Excel/файл) автоматически
+                        придёт на указанную почту. Работает для скилов и распознанных
+                        парсером задач.
+                    </div>
+
+                    <div id="emailFieldsBlock">
+                        <div style="margin-bottom:8px;">
+                            <label style="color:#a8cdf0; font-size:.8rem; display:block; margin-bottom:3px;">Ваш email (отправитель = логин SMTP)</label>
+                            <input type="email" id="settingsEmailLogin" placeholder="myname@yandex.ru" autocomplete="off"
+                                   style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a7ba6; border-radius:4px; font-size:.85rem;">
+                        </div>
+
+                        <div style="margin-bottom:8px;">
+                            <label style="color:#a8cdf0; font-size:.8rem; display:block; margin-bottom:3px;">Пароль приложения SMTP</label>
+                            <input type="password" id="settingsEmailPassword" placeholder="••••••••••" autocomplete="new-password"
+                                   style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a7ba6; border-radius:4px; font-size:.85rem;">
+                            <div id="emailPasswordStatus" style="font-size:.7rem; color:#7eb3e0; margin-top:3px;"></div>
+                        </div>
+
+                        <div style="margin-bottom:8px;">
+                            <label style="color:#a8cdf0; font-size:.8rem; display:block; margin-bottom:3px;">Кому отправлять (получатель)</label>
+                            <input type="email" id="settingsEmailTo" placeholder="boss@example.com" autocomplete="off"
+                                   style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a7ba6; border-radius:4px; font-size:.85rem;">
+                        </div>
+
+                        <div style="display:flex; gap:8px; margin-bottom:8px;">
+                            <div style="flex:2;">
+                                <label style="color:#a8cdf0; font-size:.8rem; display:block; margin-bottom:3px;">SMTP-сервер</label>
+                                <input type="text" id="settingsEmailHost" placeholder="smtp.yandex.ru"
+                                       style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a7ba6; border-radius:4px; font-size:.85rem; font-family:Consolas,monospace;">
+                            </div>
+                            <div style="flex:1;">
+                                <label style="color:#a8cdf0; font-size:.8rem; display:block; margin-bottom:3px;">Порт</label>
+                                <input type="number" id="settingsEmailPort" placeholder="465"
+                                       style="width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid #4a7ba6; border-radius:4px; font-size:.85rem;">
+                            </div>
+                        </div>
+
+                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:.78rem; color:#a8cdf0;">
+                            <input type="checkbox" id="settingsEmailSsl" checked style="cursor:pointer;">
+                            SSL (порт 465). Снимите для STARTTLS (порт 587).
+                        </label>
+
+                        <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+                            <button type="button" onclick="testEmailSend()"
+                                    style="font-size:.78rem; padding:6px 12px; background:#25455e; color:#a8cdf0; border:1px solid #4a7ba6; border-radius:4px; cursor:pointer;">
+                                ✉ Проверить отправку
+                            </button>
+                            <span id="emailTestStatus" style="font-size:.72rem; color:#7eb3e0;"></span>
+                        </div>
+                        <div style="font-size:.68rem; color:var(--text-secondary); margin-top:4px;">
+                            Сначала «Сохранить», потом «Проверить отправку» — тест использует
+                            сохранённые настройки.
+                        </div>
+
+                        <div style="padding:8px; background:#15202c; border-radius:4px; font-size:.72rem; color:#7eb3e0; line-height:1.5; margin-top:8px;">
+                            <b>Для Yandex:</b> нужен «пароль приложения», не основной пароль аккаунта.
+                            Создайте его: Яндекс ID → Безопасность → Пароли приложений → Почта.
+                            SMTP-сервер <code style="background:#0a1014; padding:1px 4px; border-radius:3px;">smtp.yandex.ru</code>, порт 465, SSL.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label style="color:var(--text-secondary); font-size:.9rem;">Лимит запросов в день (0 = без лимита)</label>
+                    <input type="number" id="settingsDailyLimit" min="0"
+                           style="width:100%; padding:10px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid #333; border-radius:6px;">
+                </div>
+
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label style="color:var(--text-secondary); font-size:.9rem;">Лимит токенов в месяц (0 = без лимита)</label>
+                    <input type="number" id="settingsMonthlyLimit" min="0"
+                           style="width:100%; padding:10px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid #333; border-radius:6px;">
+                </div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button class="btn" style="background:#444;" onclick="closeSettings()">Отмена</button>
+                    <button class="btn" onclick="saveSettings()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>Постановка задач</h2>
+
+                <!-- Переключатель режима -->
+                <div class="mode-switch">
+                    <button id="modeSimple" class="active" onclick="setMode('simple')">Простой режим</button>
+                    <button id="modeAdvanced" onclick="setMode('advanced')">Режим эксперта</button>
+                    <button id="modeSkills" onclick="setMode('skills')">Скилы (без LLM)</button>
+                </div>
+
+                <form class="task-form" id="taskForm">
+                    <!-- Селектор домена — применяется к обоим режимам.
+                         Определяет, куда агенты сохранят файлы (Documents или Programs)
+                         и какие уроки подгружать в их память. -->
+                    <div class="form-group" style="background:var(--bg-secondary); padding:12px; border-radius:8px; border:1px solid #333;">
+                        <label style="font-weight:600; margin-bottom:8px;">Тип задачи</label>
+                        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:normal;">
+                                <input type="radio" name="domain" value="seo" checked>
+                                <span>🔍 SEO-аудит</span>
+                                <span style="font-size:.75rem; color:var(--text-secondary);">→ Documents/</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:normal;">
+                                <input type="radio" name="domain" value="code">
+                                <span>💻 Разработка</span>
+                                <span style="font-size:.75rem; color:var(--text-secondary);">→ Programs/</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:normal;">
+                                <input type="radio" name="domain" value="general">
+                                <span>📋 Общее</span>
+                                <span style="font-size:.75rem; color:var(--text-secondary);">→ Documents/</span>
+                            </label>
+                        </div>
+                        <div style="font-size:.8rem; color:var(--text-secondary); margin-top:8px;">
+                            Память агентов и подпапка результатов зависят от типа задачи.
+                        </div>
+                    </div>
+
+                    <!-- Простой режим - одна общая задача -->
+                    <div id="simpleMode">
+                        <div class="form-group">
+                            <label for="task">Описание задачи *</label>
+                            <textarea
+                                id="task"
+                                name="task"
+                                rows="4"
+                                placeholder="Например: Проанализируй сайт example.com и найди SEO-ошибки, затем напиши скрипт для проверки"
+                                required
+                            ></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="context">Дополнительный контекст (опционально)</label>
+                            <textarea
+                                id="context"
+                                name="context"
+                                rows="3"
+                                placeholder="Любая дополнительная информация для агентов..."
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Расширенный режим - отдельные задачи для каждого агента -->
+                    <div id="advancedMode" style="display: none;">
+                        <div class="agent-tabs">
+                            <div class="agent-tab analyst-tab active" onclick="switchTab('analyst')">
+                                🔍 Аналитик
+                            </div>
+                            <div class="agent-tab coder-tab" onclick="switchTab('coder')">
+                                💻 Кодер
+                            </div>
+                            <div class="agent-tab techlead-tab" onclick="switchTab('techlead')">
+                                🛡️ Техлид
+                            </div>
+                        </div>
+
+                        <div class="tab-content active" id="analystTab">
+                            <div class="form-group">
+                                <label for="analystTask">Задача для аналитика</label>
+                                <textarea
+                                    id="analystTask"
+                                    class="agent-task analyst"
+                                    rows="4"
+                                    placeholder="Например: Проанализируй сайт example.com, найди SEO-ошибки, составь отчёт"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="coderTab">
+                            <div class="form-group">
+                                <label for="coderTask">Задача для кодера</label>
+                                <textarea
+                                    id="coderTask"
+                                    class="agent-task coder"
+                                    rows="4"
+                                    placeholder="Например: Напиши скрипт для автоматической проверки sitemap.xml"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="techleadTab">
+                            <div class="form-group">
+                                <label for="techleadTask">Задача для техлида</label>
+                                <textarea
+                                    id="techleadTask"
+                                    class="agent-task techlead"
+                                    rows="4"
+                                    placeholder="Например: Запусти скрипт, проверь на ошибки, исправь баги"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-full" id="submitBtn" style="flex:1;">
+                            Запустить агентов
+                        </button>
+                        <button type="button" class="btn btn-danger" id="stopBtn"
+                                onclick="stopTask()"
+                                style="display:none; flex:0 0 120px;">
+                            ⏹ Стоп
+                        </button>
+                    </div>
+                </form>
+
+                <!-- ====== РЕЖИМ "СКИЛЫ" ======
+                     Альтернатива агентам: список детерминированных скилов
+                     (без LLM). Каждый запускается синхронно с собственными
+                     параметрами. Список скилов и их параметры приходят с
+                     /api/skills и рендерятся динамически. -->
+                <div id="skillsMode" style="display:none;">
+                    <div style="margin-bottom:14px; padding:10px; background:#1a2a3a; border-left:3px solid #4a90e2; border-radius:4px; font-size:.85rem; color:#a0c4e0;">
+                        <b>Что это:</b> готовые SEO-скрипты. Работают без LLM, без
+                        квот и токенов — только Python. Запускаются за минуты.
+                        Идеально для типовых задач: alt-теги, дубликаты meta,
+                        битые ссылки, заголовки, sitemap.
+                        <br><br>
+                        Когда нужен творческий анализ или нестандартный отчёт —
+                        используй «Простой режим» / «Режим эксперта» с агентами.
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label for="skillSelect" style="font-weight:600; display:block; margin-bottom:6px;">Выбор скила</label>
+                        <select id="skillSelect" onchange="onSkillChange()"
+                                style="width:100%; padding:9px; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-size:.9rem;">
+                            <option value="">— Загрузка списка...</option>
+                        </select>
+                        <div id="skillDescription" style="margin-top:6px; padding:8px; background:#0e1722; border-radius:4px; font-size:.8rem; color:var(--text-secondary); min-height:20px;"></div>
+                    </div>
+
+                    <div id="skillParams" style="margin-bottom:12px;">
+                        <!-- параметры скила рендерятся динамически -->
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" class="btn btn-full" id="skillRunBtn"
+                                onclick="runSkill()" style="flex:1;">
+                            ▶ Запустить скил
+                        </button>
+                    </div>
+                </div>
+
+                <div id="statusBox" class="status-box" style="display: none;">
+                    <div class="status-header">
+                        <span>Статус выполнения</span>
+                        <span class="status-badge idle" id="statusBadge">Ожидание</span>
+                    </div>
+                    <div class="agent-status-list" id="agentStatusList" style="display: none;">
+                        <div class="agent-status-item">
+                            <span class="agent-name">
+                                <span class="dot idle" id="dotAnalyst"></span>
+                                Аналитик
+                            </span>
+                            <span id="textAnalyst">Ожидание</span>
+                        </div>
+                        <div class="agent-status-item">
+                            <span class="agent-name">
+                                <span class="dot idle" id="dotCoder"></span>
+                                Кодер
+                            </span>
+                            <span id="textCoder">Ожидание</span>
+                        </div>
+                        <div class="agent-status-item">
+                            <span class="agent-name">
+                                <span class="dot idle" id="dotTechlead"></span>
+                                Техлид
+                            </span>
+                            <span id="textTechlead">Ожидание</span>
+                        </div>
+                    </div>
+                    <div class="progress-text" id="progressText">...</div>
+                    <div class="result-text" id="resultText" style="display: none;"></div>
+
+                    <!-- Live-лог действий агентов и инструментов CrewAI -->
+                    <div style="margin-top:15px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <strong style="font-size:.9rem;">Лог действий агентов</strong>
+                            <button type="button" onclick="clearLogsUI()"
+                                    style="background:transparent; border:1px solid #333; color:var(--text-secondary); padding:2px 8px; border-radius:4px; font-size:.75rem; cursor:pointer;">
+                                Очистить
+                            </button>
+                        </div>
+                        <div id="logsBox"
+                             style="background:#0a0a0a; border:1px solid #222; border-radius:6px;
+                                    padding:10px; height:260px; overflow-y:auto;
+                                    font-family:Consolas, 'Courier New', monospace; font-size:.75rem;
+                                    line-height:1.4; color:#d0d0d0;">
+                            <div style="color:var(--text-secondary); text-align:center; padding-top:20px;">
+                                Запустите задачу — здесь появится лог.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>
+                    История задач
+                    <button class="btn btn-danger" onclick="clearHistory()" style="padding: 6px 12px; font-size: 0.8rem; margin-left: auto;">
+                        Очистить
+                    </button>
+                </h2>
+                <div class="history-list" id="historyList">
+                    {% if history %}
+                        {% for item in history %}
+                        <div class="history-item {{ 'success' if item.success else 'error' }}">
+                            <div class="history-header">
+                                <span class="history-task">{{ item.task[:60] }}{% if item.task|length > 60 %}...{% endif %}</span>
+                                <span class="history-time">
+                                    {{ item.timestamp[:16].replace('T', ' ') }}
+                                </span>
+                            </div>
+                            {% if item.agents %}
+                            <div class="history-agents">
+                                {% if 'analyst' in item.agents %}<span class="history-agent-badge analyst">Аналитик</span>{% endif %}
+                                {% if 'coder' in item.agents %}<span class="history-agent-badge coder">Кодер</span>{% endif %}
+                                {% if 'techlead' in item.agents %}<span class="history-agent-badge techlead">Техлид</span>{% endif %}
+                            </div>
+                            {% endif %}
+                            <div class="history-result">
+                                {% if item.success %}
+                                    ✓ {{ item.result[:100] }}{% if item.result|length > 100 %}...{% endif %}
+                                {% else %}
+                                    ✗ {{ item.error[:100] }}{% if item.error|length > 100 %}...{% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-secondary); text-align: center; padding: 40px;">
+                            История пуста. Запустите первую задачу!
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const statusBox = document.getElementById('statusBox');
+        const statusBadge = document.getElementById('statusBadge');
+        const progressText = document.getElementById('progressText');
+        const resultText = document.getElementById('resultText');
+        const submitBtn = document.getElementById('submitBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const logsBox = document.getElementById('logsBox');
+        const toast = document.getElementById('toast');
+        const agentStatusList = document.getElementById('agentStatusList');
+
+        let checkInterval = null;
+        let logsInterval = null;
+        let lastLogSeq = 0;
+        let currentMode = 'simple';
+
+        // Переключение режима
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeSimple').classList.toggle('active', mode === 'simple');
+            document.getElementById('modeAdvanced').classList.toggle('active', mode === 'advanced');
+            const skillsBtn = document.getElementById('modeSkills');
+            if (skillsBtn) skillsBtn.classList.toggle('active', mode === 'skills');
+
+            document.getElementById('simpleMode').style.display = mode === 'simple' ? 'block' : 'none';
+            document.getElementById('advancedMode').style.display = mode === 'advanced' ? 'block' : 'none';
+            const skillsBlock = document.getElementById('skillsMode');
+            if (skillsBlock) skillsBlock.style.display = mode === 'skills' ? 'block' : 'none';
+
+            // Прячем кнопку "Запустить агентов" / форму задач в режиме скилов и наоборот.
+            const taskForm = document.getElementById('taskForm');
+            if (taskForm) taskForm.style.display = mode === 'skills' ? 'none' : 'block';
+
+            // Загружаем список скилов один раз при первом переключении.
+            if (mode === 'skills' && !window._skillsLoaded) {
+                loadSkillsList();
+            }
+        }
+
+        // === Работа со скилами ===
+        // Кэш описаний всех скилов (берётся с /api/skills один раз).
+        window._skillsList = [];
+        window._skillsLoaded = false;
+
+        async function loadSkillsList() {
+            try {
+                const r = await fetch('/api/skills');
+                if (!r.ok) {
+                    showToast('Не удалось загрузить список скилов', 'error');
+                    return;
+                }
+                const data = await r.json();
+                window._skillsList = data.skills || [];
+                window._skillsLoaded = true;
+
+                const sel = document.getElementById('skillSelect');
+                sel.innerHTML = '';
+                if (window._skillsList.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = '(скилы не найдены)';
+                    sel.appendChild(opt);
+                    return;
+                }
+                // Дефолтный пункт-приглашение
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = '— Выбери скил —';
+                sel.appendChild(placeholder);
+
+                window._skillsList.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.code;
+                    opt.textContent = s.name;
+                    sel.appendChild(opt);
+                });
+            } catch (e) {
+                showToast('Ошибка загрузки скилов: ' + e.message, 'error');
+            }
+        }
+
+        // Когда пользователь выбрал скил — рендерим его параметры
+        function onSkillChange() {
+            const code = document.getElementById('skillSelect').value;
+            const descEl = document.getElementById('skillDescription');
+            const paramsEl = document.getElementById('skillParams');
+
+            if (!code) {
+                descEl.textContent = '';
+                paramsEl.innerHTML = '';
+                return;
+            }
+
+            const skill = window._skillsList.find(s => s.code === code);
+            if (!skill) {
+                descEl.textContent = '';
+                paramsEl.innerHTML = '';
+                return;
+            }
+
+            descEl.textContent = skill.description;
+            paramsEl.innerHTML = '';
+
+            // Рендерим поля под параметры
+            (skill.params || []).forEach(p => {
+                const wrap = document.createElement('div');
+                wrap.style.marginBottom = '10px';
+
+                const label = document.createElement('label');
+                label.style.display = 'block';
+                label.style.marginBottom = '4px';
+                label.style.fontWeight = '600';
+                label.style.fontSize = '.85rem';
+                label.textContent = p.label + (p.required ? ' *' : '');
+                label.htmlFor = 'skillParam_' + p.name;
+                wrap.appendChild(label);
+
+                let input;
+                if (p.type === 'bool') {
+                    // Чекбокс
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.id = 'skillParam_' + p.name;
+                    input.checked = !!p.default;
+                    input.style.marginRight = '6px';
+                    const inlineLabel = document.createElement('span');
+                    inlineLabel.textContent = p.help || '';
+                    inlineLabel.style.fontSize = '.8rem';
+                    inlineLabel.style.color = 'var(--text-secondary)';
+                    const row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.alignItems = 'center';
+                    row.appendChild(input);
+                    row.appendChild(inlineLabel);
+                    wrap.appendChild(row);
+                } else {
+                    // Текстовое / числовое поле
+                    input = document.createElement('input');
+                    input.type = (p.type === 'int') ? 'number' : 'text';
+                    input.id = 'skillParam_' + p.name;
+                    input.placeholder = p.placeholder || '';
+                    if (p.default !== null && p.default !== undefined) {
+                        input.value = p.default;
+                    }
+                    if (p.type === 'int') {
+                        if (p.min_value !== null && p.min_value !== undefined) input.min = p.min_value;
+                        if (p.max_value !== null && p.max_value !== undefined) input.max = p.max_value;
+                    }
+                    input.style.cssText = 'width:100%; padding:8px; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-size:.9rem;';
+                    wrap.appendChild(input);
+
+                    if (p.help) {
+                        const hint = document.createElement('div');
+                        hint.style.fontSize = '.75rem';
+                        hint.style.color = 'var(--text-secondary)';
+                        hint.style.marginTop = '3px';
+                        hint.textContent = p.help;
+                        wrap.appendChild(hint);
+                    }
+                }
+                paramsEl.appendChild(wrap);
+            });
+        }
+
+        // Запуск скила
+        async function runSkill() {
+            const code = document.getElementById('skillSelect').value;
+            if (!code) {
+                showToast('Выбери скил перед запуском', 'error');
+                return;
+            }
+            const skill = window._skillsList.find(s => s.code === code);
+            if (!skill) return;
+
+            // Собираем параметры
+            const params = {};
+            for (const p of (skill.params || [])) {
+                const el = document.getElementById('skillParam_' + p.name);
+                if (!el) continue;
+                if (p.type === 'bool') {
+                    params[p.name] = el.checked;
+                } else if (p.type === 'int') {
+                    params[p.name] = parseInt(el.value || '0', 10);
+                } else {
+                    params[p.name] = el.value;
+                }
+            }
+
+            const btn = document.getElementById('skillRunBtn');
+            btn.disabled = true;
+            btn.textContent = 'Запускаю...';
+
+            try {
+                const r = await fetch('/api/skill/run', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code: code, params: params}),
+                });
+                const data = await r.json();
+                if (!r.ok) {
+                    showToast(data.error || 'Ошибка запуска скила', 'error');
+                    return;
+                }
+                showToast('Скил запущен. Смотри прогресс в логе ниже.', 'success');
+                // Открываем боксы статуса/логов как для обычной задачи
+                document.getElementById('statusBox').style.display = 'block';
+                document.getElementById('agentStatusList').style.display = 'block';
+                document.getElementById('logsBox').innerHTML = '';
+                lastLogSeq = 0;
+
+                // Запускаем тот же poll, что для агентов
+                if (checkInterval) {
+                    clearInterval(checkInterval);
+                }
+                checkInterval = setInterval(checkStatus, 2000);
+            } catch (e) {
+                showToast('Ошибка сети: ' + e.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '▶ Запустить скил';
+            }
+        }
+
+        // Переключение вкладок
+        function switchTab(agent) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.agent-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(agent + 'Tab').classList.add('active');
+            document.querySelector('.' + agent + '-tab').classList.add('active');
+        }
+
+        // Обновление статуса агентов
+        function updateAgentStatus(agent, status, text) {
+            const dot = document.getElementById('dot' + agent.charAt(0).toUpperCase() + agent.slice(1));
+            const textEl = document.getElementById('text' + agent.charAt(0).toUpperCase() + agent.slice(1));
+            const cardStatus = document.getElementById(agent + 'Status');
+
+            dot.className = 'dot ' + status;
+            textEl.textContent = text;
+
+            if (cardStatus) {
+                cardStatus.className = 'status ' + status;
+                cardStatus.textContent = text;
+            }
+        }
+
+        function resetAgentStatuses() {
+            updateAgentStatus('analyst', 'idle', 'Ожидание');
+            updateAgentStatus('coder', 'idle', 'Ожидание');
+            updateAgentStatus('techlead', 'idle', 'Ожидание');
+        }
+
+        // Проверка статуса
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+
+                if (status.running) {
+                    statusBox.style.display = 'block';
+                    statusBox.className = 'status-box running';
+                    statusBadge.textContent = 'Выполняется';
+                    statusBadge.className = 'status-badge running';
+                    agentStatusList.style.display = 'block';
+
+                    // Индикатор живости: когда была последняя активность в логах
+                    let aliveHint = '';
+                    if (status.last_activity) {
+                        const delta = Math.floor((Date.now() - new Date(status.last_activity).getTime()) / 1000);
+                        if (delta < 10) {
+                            aliveHint = ' <span style="color:#4caf50;">● активность ' + delta + ' сек назад</span>';
+                        } else if (delta < 45) {
+                            aliveHint = ' <span style="color:#ffab40;">● тишина ' + delta + ' сек</span>';
+                        } else {
+                            aliveHint = ' <span style="color:#ff6b6b;">⚠ нет активности ' + delta + ' сек — возможно задача зависла</span>';
+                        }
+                    }
+                    progressText.innerHTML = '<span class="spinner"></span> ' + status.progress + aliveHint;
+                    resultText.style.display = 'none';
+                    submitBtn.disabled = true;
+                    // Показываем кнопку Стоп во время работы
+                    if (stopBtn) stopBtn.style.display = 'block';
+
+                    // Обновляем статус агентов по current_agent.
+                    // Бэк также ПАРСИТ stdout CrewAI в _TeeStream и обновляет это поле
+                    // при переключении агента, плюс обнуляет при Crew Completion.
+                    if (status.current_agent) {
+                        const a = status.current_agent;
+                        // Все ДО активного агента — считаем что они уже "Готово"
+                        if (a === 'Аналитик') {
+                            updateAgentStatus('analyst', 'working', 'Работает...');
+                        } else if (a === 'Кодер') {
+                            updateAgentStatus('analyst', 'done', 'Готово ✓');
+                            updateAgentStatus('coder', 'working', 'Работает...');
+                        } else if (a === 'Техлид') {
+                            updateAgentStatus('analyst', 'done', 'Готово ✓');
+                            updateAgentStatus('coder', 'done', 'Готово ✓');
+                            updateAgentStatus('techlead', 'working', 'Работает...');
+                        }
+                    }
+                } else if (status.completed_at) {
+                    // Задача завершена (running=false, есть completed_at).
+                    // Раньше здесь было !checkInterval, из-за чего эта ветка не срабатывала
+                    // никогда — интервал-то активен всё время работы задачи.
+                    // Теперь останавливаем интервал ЗДЕСЬ сами, после отрисовки.
+                    statusBox.style.display = 'block';
+                    agentStatusList.style.display = 'block';
+                    // Скрываем кнопку Стоп и возвращаем ей стандартный вид
+                    if (stopBtn) {
+                        stopBtn.style.display = 'none';
+                        stopBtn.disabled = false;
+                        stopBtn.textContent = '⏹ Стоп';
+                    }
+
+                    if (status.error) {
+                        statusBox.className = 'status-box error';
+                        statusBadge.textContent = 'Ошибка';
+                        statusBadge.className = 'status-badge error';
+                        // Большой красный баннер
+                        resultText.innerHTML =
+                            '<div style="background:#3a1515; border:1px solid #ff6b6b; border-radius:8px; padding:15px; margin-bottom:10px;">' +
+                            '<div style="font-size:1.1rem; font-weight:bold; color:#ff6b6b; margin-bottom:8px;">❌ Задача завершилась с ошибкой</div>' +
+                            '<div style="font-family:Consolas,monospace; font-size:.85rem; white-space:pre-wrap; color:#ffb0b0;">' +
+                            escapeHtml(status.error.slice(0, 2000)) +
+                            '</div></div>';
+                        showToast('Ошибка выполнения', 'error');
+                    } else if (status.result) {
+                        statusBox.className = 'status-box success';
+                        statusBadge.textContent = 'Готово';
+                        statusBadge.className = 'status-badge success';
+
+                        // Большой зелёный баннер: путь к папке + текст ответа агентов
+                        let bannerHtml =
+                            '<div style="background:#0f2e1f; border:1px solid #4caf50; border-radius:8px; padding:15px; margin-bottom:10px;">' +
+                            '<div style="font-size:1.1rem; font-weight:bold; color:#4caf50; margin-bottom:8px;">✅ Задача завершена</div>';
+                        if (status.session_dir) {
+                            bannerHtml +=
+                                '<div style="color:#a0d5a8; margin-bottom:10px;">' +
+                                '📁 Файлы сохранены:<br>' +
+                                '<code style="background:rgba(255,255,255,.05); padding:3px 6px; border-radius:3px; color:#d0d0d0; font-size:.85rem;">' +
+                                escapeHtml(status.session_dir) + '</code></div>';
+                        }
+                        bannerHtml +=
+                            '<div style="color:#d0d0d0; white-space:pre-wrap; font-size:.9rem; margin-top:10px;">' +
+                            escapeHtml(status.result) +
+                            '</div></div>';
+                        resultText.innerHTML = bannerHtml;
+                        showToast('Задача выполнена!', 'success');
+
+                        // Все агенты завершили
+                        updateAgentStatus('analyst', 'done', 'Готово ✓');
+                        updateAgentStatus('coder', 'done', 'Готово ✓');
+                        updateAgentStatus('techlead', 'done', 'Готово ✓');
+                    }
+
+                    resultText.style.display = 'block';
+                    progressText.textContent = status.progress;
+                    submitBtn.disabled = false;
+
+                    // Сразу обновляем блок лимитов (там свежие токены), не ждём 30 сек
+                    refreshUsage();
+
+                    // Останавливаем опрос статуса — задача завершена.
+                    // Будем продолжать опрашивать только логи, чтобы пользователь мог
+                    // докрутить вниз и посмотреть финальные строки.
+                    if (checkInterval) {
+                        clearInterval(checkInterval);
+                        checkInterval = null;
+                    }
+
+                    // Перезагружаем страницу для обновления истории — но только если
+                    // пользователь не взаимодействует со страницей (не скроллит логи, не вводит текст).
+                    // Это предотвращает мерцание и сброс скролла/текста во время чтения ошибки.
+                    const reloadScheduled = sessionStorage.getItem('agenty_reload_scheduled');
+                    if (!reloadScheduled && !userIsInteracting) {
+                        sessionStorage.setItem('agenty_reload_scheduled', '1');
+                        setTimeout(() => location.reload(), 2500);
+                    } else if (userIsInteracting) {
+                        // Показываем уведомление что страница готова к обновлению когда пользователь закончит
+                        console.log('[INFO] Страница не перезагружается т.к. пользователь взаимодействует с ней. Закройте вкладку и откройте заново для обновления истории.');
+                    }
+                }
+            } catch (e) {
+                console.error('Ошибка проверки статуса:', e);
+            }
+        }
+
+        // Отправка формы
+        document.getElementById('taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            let task, context, agents = [];
+
+            if (currentMode === 'simple') {
+                task = document.getElementById('task').value;
+                context = document.getElementById('context').value;
+            } else {
+                // Расширенный режим - собираем задачи для каждого агента
+                const analystTask = document.getElementById('analystTask').value;
+                const coderTask = document.getElementById('coderTask').value;
+                const techleadTask = document.getElementById('techleadTask').value;
+
+                const tasks = [];
+                if (analystTask) {
+                    tasks.push({ agent: 'analyst', task: analystTask });
+                    agents.push('analyst');
+                }
+                if (coderTask) {
+                    tasks.push({ agent: 'coder', task: coderTask });
+                    agents.push('coder');
+                }
+                if (techleadTask) {
+                    tasks.push({ agent: 'techlead', task: techleadTask });
+                    agents.push('techlead');
+                }
+
+                if (tasks.length === 0) {
+                    showToast('Введите хотя бы одну задачу', 'error');
+                    return;
+                }
+
+                task = JSON.stringify(tasks);
+                context = '';
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Запуск...';
+            resetAgentStatuses();
+
+            // Считываем выбранный домен (SEO / Code / General)
+            const domainEl = document.querySelector('input[name="domain"]:checked');
+            const domain = domainEl ? domainEl.value : 'general';
+
+            try {
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task, context, mode: currentMode, agents, domain })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusBox.style.display = 'block';
+                    statusBox.className = 'status-box running';
+                    statusBadge.textContent = 'Выполняется';
+                    statusBadge.className = 'status-badge running';
+                    agentStatusList.style.display = 'block';
+                    progressText.innerHTML = '<span class="spinner"></span> Инициализация...';
+                    resultText.style.display = 'none';
+                    // Показываем кнопку Стоп + сбрасываем счётчик логов для новой задачи
+                    if (stopBtn) {
+                        stopBtn.style.display = 'block';
+                        stopBtn.disabled = false;
+                        stopBtn.textContent = '⏹ Стоп';
+                    }
+                    lastLogSeq = 0;
+                    logsBox.innerHTML = '';
+
+                    // Начинаем проверять статус
+                    checkInterval = setInterval(checkStatus, 2000);
+                } else {
+                    showToast(data.error || 'Ошибка запуска', 'error');
+                    submitBtn.disabled = false;
+                }
+            } catch (e) {
+                showToast('Ошибка сети: ' + e.message, 'error');
+                submitBtn.disabled = false;
+            }
+
+            submitBtn.textContent = 'Запустить агентов';
+        });
+
+        // Очистка истории
+        async function clearHistory() {
+            if (!confirm('Очистить всю историю задач?')) return;
+
+            try {
+                await fetch('/api/history/clear', { method: 'DELETE' });
+                showToast('История очищена', 'success');
+                setTimeout(() => location.reload(), 500);
+            } catch (e) {
+                showToast('Ошибка: ' + e.message, 'error');
+            }
+        }
+
+        // Уведомления
+        function showToast(message, type = 'info') {
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 5000);
+        }
+
+        // ========== НАСТРОЙКИ (API-ключ + лимиты + модель) ==========
+        async function openSettings() {
+            try {
+                const r = await fetch('/api/settings');
+                const s = await r.json();
+                document.getElementById('settingsApiKey').value = '';
+                document.getElementById('settingsCurrentKey').textContent =
+                    s.api_key_set ? ('Текущий ключ: ' + s.api_key_mask + ' (оставьте поле пустым, чтобы не менять)')
+                                  : 'Ключ не задан';
+                document.getElementById('settingsDailyLimit').value   = s.limits.daily_request_limit || 0;
+                document.getElementById('settingsMonthlyLimit').value = s.limits.monthly_token_limit  || 0;
+
+                // Заполняем выпадашку моделей. Вариантов не так много (10), так что
+                // рендерим целиком каждый раз при открытии — не нагрузка.
+                const sel = document.getElementById('settingsModel');
+                sel.innerHTML = '';
+                (s.available_models || []).forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.code;
+                    opt.textContent = m.name;
+                    if (m.code === s.model) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                // Примечание: для OpenRouter модель управляется отдельным
+                // дропдауном (settingsOpenrouterFreeModel) и текстовым полем
+                // (settingsOpenrouterCustomModel). Они заполняются позже
+                // в loadOpenrouterFreeModels() и renderOpenrouterFreeModels().
+
+                // Fallback настройки
+                const fb = s.fallback || {enabled: false, chain: []};
+                document.getElementById('settingsFallbackEnabled').checked = !!fb.enabled;
+                document.getElementById('settingsFallbackChain').value = (fb.chain || []).join(', ');
+
+                // Email / SMTP настройки
+                const em = s.email || {};
+                document.getElementById('settingsEmailEnabled').checked = !!em.enabled;
+                document.getElementById('settingsEmailLogin').value = em.login || '';
+                document.getElementById('settingsEmailTo').value = em.to_addr || '';
+                document.getElementById('settingsEmailHost').value = em.smtp_host || 'smtp.yandex.ru';
+                document.getElementById('settingsEmailPort').value = em.smtp_port || 465;
+                document.getElementById('settingsEmailSsl').checked = em.use_ssl !== false;
+                document.getElementById('settingsEmailPassword').value = '';
+                const emPwStatus = document.getElementById('emailPasswordStatus');
+                if (em.password_set) {
+                    emPwStatus.textContent = '✓ Пароль сохранён (оставьте поле пустым, чтобы не менять)';
+                    emPwStatus.style.color = '#7eb3e0';
+                } else {
+                    emPwStatus.textContent = 'Пароль не задан';
+                    emPwStatus.style.color = '#c4a0a0';
+                }
+
+                // Заполняем выпадашку провайдеров
+const providerSel = document.getElementById('settingsProvider');
+providerSel.innerHTML = '';
+(s.available_providers || []).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.code;
+    opt.textContent = p.name;
+    if (p.code === s.provider) opt.selected = true;
+    providerSel.appendChild(opt);
+});
+
+// Обновляем описание провайдера
+updateProviderDescription(s.provider || 'dashscope');
+updateFallbackBlockState(s.provider || 'dashscope');
+
+// Показываем/скрываем LM Studio настройки
+const lmSettingsDiv = document.getElementById('lmStudioSettings');
+const lmSettings = s.lm_studio || {};
+if (s.provider === 'lm_studio') {
+    lmSettingsDiv.style.display = 'block';
+    document.getElementById('settingsLMStudioUrl').value = lmSettings.url || 'http://127.0.0.1:1234/v1';
+    document.getElementById('settingsLMStudioModel').value = lmSettings.model || '';
+} else {
+    lmSettingsDiv.style.display = 'none';
+}
+
+// Показываем/скрываем NVIDIA NIM настройки.
+// Поле для ключа всегда пустое: чтобы изменить — введите новый, иначе старый
+// сохраняется как есть (бэк не трогает ключ если поле пустое).
+const nvidiaSettingsDiv = document.getElementById('nvidiaSettings');
+if (s.provider === 'nvidia_nim') {
+    nvidiaSettingsDiv.style.display = 'block';
+    const nvidiaStatus = document.getElementById('nvidiaKeyStatus');
+    if (s.nvidia_api_key_set) {
+        nvidiaStatus.textContent = 'Текущий ключ: ' + (s.nvidia_api_key_mask || '••••') + ' (оставьте поле пустым, чтобы не менять)';
+        nvidiaStatus.style.color = '#76b900';
+    } else {
+        nvidiaStatus.textContent = '⚠ Ключ не задан — введите его выше';
+        nvidiaStatus.style.color = '#ff9580';
+    }
+    document.getElementById('settingsNvidiaApiKey').value = '';
+} else {
+    nvidiaSettingsDiv.style.display = 'none';
+}
+
+// Показываем/скрываем OpenRouter настройки. Логика та же что у NVIDIA,
+// плюс при показе подгружаем актуальный список бесплатных моделей с OpenRouter.
+const openrouterSettingsDiv = document.getElementById('openrouterSettings');
+if (s.provider === 'openrouter') {
+    openrouterSettingsDiv.style.display = 'block';
+    const openrouterStatus = document.getElementById('openrouterKeyStatus');
+    if (s.openrouter_api_key_set) {
+        openrouterStatus.textContent = 'Текущий ключ: ' + (s.openrouter_api_key_mask || '••••') + ' (оставьте поле пустым, чтобы не менять)';
+        openrouterStatus.style.color = '#a78bfa';
+    } else {
+        openrouterStatus.textContent = '⚠ Ключ не задан — введите его выше';
+        openrouterStatus.style.color = '#ff9580';
+    }
+    document.getElementById('settingsOpenrouterApiKey').value = '';
+
+    // Подгружаем свежий список бесплатных моделей с OpenRouter API.
+    // currentModelOnOR — нужно чтобы выделить уже выбранную модель в дропдауне.
+    const currentModelOnOR = (s.model && s.model.startsWith('openrouter/'))
+        ? s.model.substring('openrouter/'.length)
+        : null;
+    loadOpenrouterFreeModels(currentModelOnOR);
+} else {
+    openrouterSettingsDiv.style.display = 'none';
+}
+
+document.getElementById('settingsModal').style.display = 'flex';
+            } catch (e) {
+                showToast('Не удалось загрузить настройки: ' + e.message, 'error');
+            }
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+// Пробная отправка письма на сохранённые настройки SMTP.
+// Даёт ответ за пару секунд вместо ожидания первого реального аудита.
+async function testEmailSend() {
+    const statusEl = document.getElementById('emailTestStatus');
+    statusEl.textContent = 'Отправляю...';
+    statusEl.style.color = '#7eb3e0';
+    try {
+        const r = await fetch('/api/email/test', {method: 'POST'});
+        const data = await r.json();
+        if (data.ok) {
+            statusEl.textContent = '✓ ' + (data.message || 'Отправлено');
+            statusEl.style.color = '#a8d75c';
+        } else {
+            statusEl.textContent = '✗ ' + (data.error || 'Не удалось отправить');
+            statusEl.style.color = '#ff9580';
+        }
+    } catch (e) {
+        statusEl.textContent = '✗ Ошибка сети: ' + e.message;
+        statusEl.style.color = '#ff9580';
+    }
+}
+
+// =====================================================================
+// OpenRouter: динамический список бесплатных моделей
+// =====================================================================
+// Список НЕ зашит в код — мы дёргаем актуальный с openrouter.ai/api/v1/models
+// через наш бэк-эндпоинт /api/openrouter/free-models. Бэк кэширует на 1 час.
+//
+// Поток:
+//   1. loadOpenrouterFreeModels(currentSelectedId) — fetch + сохраняет в
+//      window._orFreeModels, потом вызывает renderOpenrouterFreeModels().
+//   2. renderOpenrouterFreeModels() — рендерит select c учётом чекбокса
+//      "только tool-capable". Помечает не-tool модели значком ⚠.
+//   3. reloadOpenrouterFreeModels() — кнопка "↻ Обновить" — то же что (1)
+//      но передаёт ?nocache=1 чтоб бэк сходил на OpenRouter заново.
+//
+// Состояние:
+//   window._orFreeModels — массив [{id, name, tools, context, description}, ...]
+//   window._orCurrentSelected — какую модель выделить (передаётся в loadOpenrouter...)
+
+window._orFreeModels = null;
+window._orCurrentSelected = null;
+
+async function loadOpenrouterFreeModels(currentSelectedId) {
+    window._orCurrentSelected = currentSelectedId;
+    const statusEl = document.getElementById('openrouterFreeStatus');
+    const sel = document.getElementById('settingsOpenrouterFreeModel');
+    if (!sel || !statusEl) return;
+
+    statusEl.textContent = 'Загружаю список с OpenRouter...';
+    statusEl.style.color = '#c4b5fd';
+    sel.innerHTML = '<option value="">— Загрузка... —</option>';
+
+    try {
+        const r = await fetch('/api/openrouter/free-models');
+        if (!r.ok) {
+            // 503 от бэка — не получилось скачать с OpenRouter (сеть/блок)
+            const data = await r.json().catch(() => ({}));
+            statusEl.textContent = '⚠ ' + (data.error || 'Не удалось получить список моделей.');
+            statusEl.style.color = '#ff9580';
+            // Оставляем только опцию ручного ввода — пользователь сможет
+            // ввести модель сам если знает её ID
+            sel.innerHTML = '<option value="__custom__">— Ввести вручную —</option>';
+            sel.value = '__custom__';
+            document.getElementById('openrouterCustomModelBlock').style.display = 'block';
+            return;
+        }
+        const data = await r.json();
+        window._orFreeModels = data.models || [];
+
+        const cachedAt = data.cached_at || 0;
+        const ageSec = Math.max(0, Math.floor(Date.now() / 1000) - cachedAt);
+        let ageStr;
+        if (ageSec < 60) ageStr = 'только что';
+        else if (ageSec < 3600) ageStr = Math.floor(ageSec / 60) + ' мин назад';
+        else ageStr = Math.floor(ageSec / 3600) + ' ч назад';
+        statusEl.textContent = `✓ Загружено ${window._orFreeModels.length} бесплатных моделей (кэш: ${ageStr})`;
+        statusEl.style.color = '#a8d75c';
+
+        renderOpenrouterFreeModels();
+    } catch (e) {
+        statusEl.textContent = '⚠ Ошибка сети: ' + e.message;
+        statusEl.style.color = '#ff9580';
+        sel.innerHTML = '<option value="__custom__">— Ввести вручную —</option>';
+        sel.value = '__custom__';
+        document.getElementById('openrouterCustomModelBlock').style.display = 'block';
+    }
+}
+
+function renderOpenrouterFreeModels() {
+    // Перерисовывает дропдаун из window._orFreeModels с учётом чекбокса фильтра
+    // и выделяет ранее выбранную модель если она ещё в списке.
+    const sel = document.getElementById('settingsOpenrouterFreeModel');
+    if (!sel || !window._orFreeModels) return;
+    const toolsOnly = document.getElementById('settingsOpenrouterToolsOnly').checked;
+
+    sel.innerHTML = '';
+
+    // Опция-приглашение
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '— Выбери бесплатную модель —';
+    sel.appendChild(placeholder);
+
+    let shown = 0;
+    let current = window._orCurrentSelected;
+    let foundCurrent = false;
+
+    window._orFreeModels.forEach(m => {
+        if (toolsOnly && !m.tools) return;
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        // ⚠ для моделей без tool-calling — помечаем что могут глючить в CrewAI
+        const warn = m.tools ? '' : ' ⚠';
+        const ctx = m.context ? ` [${(m.context / 1000).toFixed(0)}K]` : '';
+        opt.textContent = m.name + ctx + warn;
+        opt.title = m.description || '';
+        if (current && m.id === current) {
+            opt.selected = true;
+            foundCurrent = true;
+        }
+        sel.appendChild(opt);
+        shown++;
+    });
+
+    // Опция "ввести вручную" — нужна на случай если в списке нет нужной модели
+    // (платная, экспериментальная, или OpenRouter ещё не добавил)
+    const customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = '— Не из списка / ввести вручную —';
+    sel.appendChild(customOpt);
+
+    // Если текущая выбранная модель не нашлась в свежем списке — переключаем на
+    // ручной ввод и показываем её там, чтобы пользователь не потерял выбор.
+    const customBlock = document.getElementById('openrouterCustomModelBlock');
+    const customField = document.getElementById('settingsOpenrouterCustomModel');
+    if (current && !foundCurrent) {
+        sel.value = '__custom__';
+        if (customField) customField.value = current;
+        customBlock.style.display = 'block';
+    } else {
+        // Скрываем ручное поле — пользователь будет выбирать из списка
+        customBlock.style.display = 'none';
+        if (customField) customField.value = '';
+    }
+
+    // Обновляем статус с учётом фильтрации
+    const statusEl = document.getElementById('openrouterFreeStatus');
+    if (statusEl && shown < window._orFreeModels.length) {
+        const filtered = window._orFreeModels.length - shown;
+        const base = statusEl.textContent.split(' (отфильтровано')[0];
+        statusEl.textContent = `${base} (отфильтровано ${filtered} без tool-calling)`;
+    }
+}
+
+async function reloadOpenrouterFreeModels() {
+    // Сбрасываем кэш на стороне фронта (бэк-кэш сбросится через час сам)
+    window._orFreeModels = null;
+    await loadOpenrouterFreeModels(window._orCurrentSelected);
+}
+
+// Listener на дропдаун — показываем/скрываем поле ручного ввода
+document.addEventListener('DOMContentLoaded', function() {
+    const orSelect = document.getElementById('settingsOpenrouterFreeModel');
+    if (orSelect) {
+        orSelect.addEventListener('change', function() {
+            const customBlock = document.getElementById('openrouterCustomModelBlock');
+            if (this.value === '__custom__') {
+                customBlock.style.display = 'block';
+            } else {
+                customBlock.style.display = 'none';
+            }
+        });
+    }
+});
+
+// Обновить описание провайдера
+function updateProviderDescription(provider) {
+    const desc = document.getElementById('providerDescription');
+    const descriptions = {
+        'dashscope': 'Облачные модели Qwen от Alibaba Cloud. Требуют API-ключ. Бесплатная квота доступна.',
+        'lm_studio': 'Локальные модели через LM Studio. Не требует интернет-соединения. Работает на вашем компьютере.',
+        'nvidia_nim': 'Облачные модели через NVIDIA API (DeepSeek R1/V3, Llama, Mixtral и др.). Требуется бесплатный ключ с build.nvidia.com.',
+        'openrouter': 'Большой выбор моделей через единый API. Есть БЕСПЛАТНЫЕ (DeepSeek, Llama, Gemini, Qwen Coder). Лимит: 50/день при балансе <10$, 1000/день при балансе ≥10$.'
+    };
+    desc.textContent = descriptions[provider] || '';
+}
+
+// Включает/выключает блок fallback в зависимости от провайдера.
+// Fallback на 403 квоты осмыслен ТОЛЬКО для Dashscope. Для остальных:
+//   • LM Studio — локальный сервер, квоты нет вообще
+//   • NVIDIA NIM — нет цепочки моделей, fallback пустой
+//   • OpenRouter — у него встроенный роутинг провайдеров под капотом,
+//                  наш внешний fallback бесполезен и может попытаться
+//                  переключиться на Dashscope-модель из дефолтной цепочки
+//                  (qwen-turbo) — тогда упадёт с model_not_found.
+// Поэтому для не-Dashscope блокируем checkbox и поле, показываем подсказку.
+function updateFallbackBlockState(provider) {
+    const checkbox = document.getElementById('settingsFallbackEnabled');
+    const chainInput = document.getElementById('settingsFallbackChain');
+    const block = document.getElementById('fallbackBlock');
+    const hint = document.getElementById('fallbackProviderHint');
+    const hintReason = document.getElementById('fallbackProviderHintReason');
+    if (!checkbox || !chainInput || !block || !hint) return;
+
+    const isDashscope = (provider === 'dashscope');
+
+    if (isDashscope) {
+        // Активный режим — все элементы рабочие, шапка скрыта
+        checkbox.disabled = false;
+        chainInput.disabled = false;
+        block.style.opacity = '1';
+        hint.style.display = 'none';
+    } else {
+        // Заблокированный режим
+        checkbox.disabled = true;
+        chainInput.disabled = true;
+        block.style.opacity = '0.55';
+        hint.style.display = 'block';
+
+        const reasons = {
+            'lm_studio': 'локальный сервер LM Studio не имеет квот, переключаться некуда.',
+            'nvidia_nim': 'на NVIDIA NIM используется одна выбранная модель за раз.',
+            'openrouter': 'у OpenRouter свой механизм роутинга — он сам ищет работающего провайдера, внешний fallback не нужен и может попытаться переключиться на Dashscope-модель.'
+        };
+        hintReason.textContent = reasons[provider] || 'для этого провайдера авто-переключение неактуально.';
+    }
+}
+
+// Проверить доступность LM Studio  
+async function checkLMStudio() {
+    const url = document.getElementById('settingsLMStudioUrl').value || 'http://127.0.0.1:1234/v1';
+    const statusEl = document.getElementById('lmStudioStatus');
+    statusEl.textContent = 'Проверка...';
+    try {
+        // LM Studio использует OpenAI-совместимый endpoint /v1/models.
+        // Если пользователь ввёл URL уже с /v1 на конце — добавляем /models,
+        // иначе добавляем /v1/models. Избегаем замены /v1 на пустоту, что
+        // ломало запрос (получался /models без префикса, и LM Studio возвращал
+        // пустой список).
+        let modelsUrl = url.replace(/\/+$/, ''); // убираем слэш в конце если есть
+        if (!modelsUrl.endsWith('/v1')) {
+            modelsUrl += '/v1';
+        }
+        modelsUrl += '/models';
+
+        const response = await fetch(modelsUrl);
+        if (response.ok) {
+            const data = await response.json();
+            const models = data.data || [];
+            if (models.length > 0) {
+                statusEl.textContent = '[OK] LM Studio доступен! Моделей: ' + models.length +
+                                       ' (' + models.map(m => m.id).slice(0, 3).join(', ') +
+                                       (models.length > 3 ? '...' : '') + ')';
+                statusEl.style.color = '#00e676';
+                const modelInput = document.getElementById('settingsLMStudioModel');
+                if (!modelInput.value && models.length > 0) {
+                    modelInput.value = models[0].id;
+                }
+            } else {
+                statusEl.textContent = 'LM Studio доступен, но нет загруженных моделей. ' +
+                                       'Загрузи модель в LM Studio (вкладка My Models → Load).';
+                statusEl.style.color = '#ffab40';
+            }
+        } else {
+            statusEl.textContent = 'Ошибка: HTTP ' + response.status + '. URL: ' + modelsUrl;
+            statusEl.style.color = '#ff5252';
+        }
+    } catch (e) {
+        statusEl.textContent = 'LM Studio недоступен: ' + e.message + '. Проверь что сервер запущен.';
+        statusEl.style.color = '#ff5252';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const providerSel = document.getElementById('settingsProvider');
+    if (providerSel) {
+        providerSel.addEventListener('change', function() {
+            updateProviderDescription(this.value);
+            updateFallbackBlockState(this.value);
+            document.getElementById('lmStudioSettings').style.display = this.value === 'lm_studio' ? 'block' : 'none';
+            const nvidiaDiv = document.getElementById('nvidiaSettings');
+            if (nvidiaDiv) {
+                nvidiaDiv.style.display = this.value === 'nvidia_nim' ? 'block' : 'none';
+            }
+            const orDiv = document.getElementById('openrouterSettings');
+            if (orDiv) {
+                orDiv.style.display = this.value === 'openrouter' ? 'block' : 'none';
+            }
+        });
+    }
+
+    // Автоопределение SMTP-сервера по введённому email-логину.
+    // Yandex/Gmail/Mail.ru/Outlook подставляются автоматически.
+    const emailLogin = document.getElementById('settingsEmailLogin');
+    if (emailLogin) {
+        emailLogin.addEventListener('blur', function() {
+            const addr = this.value.toLowerCase().trim();
+            const hostField = document.getElementById('settingsEmailHost');
+            const portField = document.getElementById('settingsEmailPort');
+            const sslField = document.getElementById('settingsEmailSsl');
+            // Подставляем только если поле хоста пустое или дефолтное —
+            // не перетираем то что пользователь ввёл вручную.
+            let preset = null;
+            if (addr.includes('@yandex.') || addr.includes('@ya.ru')) preset = ['smtp.yandex.ru', 465, true];
+            else if (addr.includes('@gmail.')) preset = ['smtp.gmail.com', 465, true];
+            else if (addr.includes('@mail.ru') || addr.includes('@bk.ru') || addr.includes('@inbox.ru') || addr.includes('@list.ru')) preset = ['smtp.mail.ru', 465, true];
+            else if (addr.includes('@outlook.') || addr.includes('@hotmail.') || addr.includes('@live.')) preset = ['smtp-mail.outlook.com', 587, false];
+            if (preset) {
+                hostField.value = preset[0];
+                portField.value = preset[1];
+                sslField.checked = preset[2];
+            }
+        });
+    }
+});
+
+
+        async function saveSettings() {
+            const key   = document.getElementById('settingsApiKey').value;
+            const daily = parseInt(document.getElementById('settingsDailyLimit').value || '0', 10);
+            const month = parseInt(document.getElementById('settingsMonthlyLimit').value || '0', 10);
+            let   model = document.getElementById('settingsModel').value;
+            const fbEnabled = document.getElementById('settingsFallbackEnabled').checked;
+            const fbChainRaw = document.getElementById('settingsFallbackChain').value;
+            // Парсим строку "qwen-turbo, qwen-flash, ..." → массив, убираем пустые
+            const fbChain = fbChainRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+            const provider = document.getElementById('settingsProvider').value;
+
+            // Если выбран OpenRouter — модель определяется так:
+            //   1) если в свежем дропдауне выбрана конкретная модель (не пусто
+            //      и не "__custom__") → используем её ID
+            //   2) если выбран "__custom__" → берём из текстового поля
+            //   3) иначе оставляем общий settingsModel (как был)
+            // Префикс "openrouter/" добавляем автоматически.
+            if (provider === 'openrouter') {
+                const freeSelect = document.getElementById('settingsOpenrouterFreeModel');
+                const customField = document.getElementById('settingsOpenrouterCustomModel');
+                let chosen = '';
+
+                if (freeSelect && freeSelect.value && freeSelect.value !== '__custom__') {
+                    chosen = freeSelect.value;  // вид: "deepseek/deepseek-chat-v3.1:free"
+                } else if (freeSelect && freeSelect.value === '__custom__' && customField) {
+                    chosen = customField.value.trim();
+                }
+
+                if (chosen) {
+                    model = chosen.startsWith('openrouter/')
+                        ? chosen
+                        : ('openrouter/' + chosen);
+                }
+            }
+
+            const payload = {
+                daily_request_limit: daily,
+                monthly_token_limit: month,
+                model: model,   // всегда шлём — бэк проигнорирует если модель та же
+                fallback_enabled: fbEnabled,
+                fallback_chain: fbChain,
+            };
+
+            // Email / SMTP настройки
+            payload.email_enabled = document.getElementById('settingsEmailEnabled').checked;
+            payload.email_login = document.getElementById('settingsEmailLogin').value.trim();
+            payload.email_to = document.getElementById('settingsEmailTo').value.trim();
+            payload.email_smtp_host = document.getElementById('settingsEmailHost').value.trim() || 'smtp.yandex.ru';
+            payload.email_smtp_port = parseInt(document.getElementById('settingsEmailPort').value || '465', 10);
+            payload.email_use_ssl = document.getElementById('settingsEmailSsl').checked;
+            // Пароль шлём только если введён новый (пустой = не менять)
+            const emailPw = document.getElementById('settingsEmailPassword').value;
+            if (emailPw !== '') {
+                payload.email_password = emailPw;
+            }
+
+            // Добавляем данные провайдера
+            payload.provider = provider;
+
+            // Добавляем данные LM Studio если выбран этот провайдер
+            if (provider === 'lm_studio') {
+                payload.lm_studio_url = document.getElementById('settingsLMStudioUrl').value;
+                payload.lm_studio_model = document.getElementById('settingsLMStudioModel').value;
+            }
+
+            // Если выбран NVIDIA NIM и пользователь ввёл новый ключ — шлём его.
+            // Пустое поле = ключ не трогаем (старый сохраняется).
+            if (provider === 'nvidia_nim') {
+                const nvidiaKey = document.getElementById('settingsNvidiaApiKey').value;
+                if (nvidiaKey !== '') {
+                    payload.nvidia_api_key = nvidiaKey;
+                }
+            }
+
+            // Если выбран OpenRouter и пользователь ввёл новый ключ — шлём его.
+            // Пустое поле = ключ не трогаем (старый сохраняется).
+            if (provider === 'openrouter') {
+                const orKey = document.getElementById('settingsOpenrouterApiKey').value;
+                if (orKey !== '') {
+                    payload.openrouter_api_key = orKey;
+                }
+            }
+
+            // Отправляем ключ только если пользователь что-то ввёл.
+            // Пустое поле — ключ не трогаем. Для явной очистки ключа есть
+            // кнопка "Удалить ключ" в блоке текущего ключа.
+            if (key !== '') {
+                payload.api_key = key;
+            }
+
+            try {
+                const r = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload),
+                });
+                const d = await r.json();
+                if (r.ok) {
+                    showToast('Настройки сохранены', 'success');
+                    closeSettings();
+                    // ПЕРЕД reload-ом сохраняем введённые в форму задачи поля
+                    // в sessionStorage, чтобы пользователь не потерял описание
+                    // задачи которое он только что набрал. Восстанавливаются
+                    // на DOMContentLoaded (см. ниже).
+                    saveTaskFormToSession();
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showToast(d.error || 'Ошибка сохранения', 'error');
+                }
+            } catch (e) {
+                showToast('Ошибка сети: ' + e.message, 'error');
+            }
+        }
+
+        // Сохранение полей формы задачи, чтобы они переживали location.reload()
+        // (происходит после сохранения настроек). Без этого пользователь терял
+        // только что набранный текст задачи каждый раз при открытии Настроек.
+        function saveTaskFormToSession() {
+            try {
+                const taskField = document.getElementById('task');
+                const ctxField = document.getElementById('context');
+                const domainField = document.querySelector('input[name="domain"]:checked');
+                const formState = {
+                    task: taskField ? taskField.value : '',
+                    context: ctxField ? ctxField.value : '',
+                    domain: domainField ? domainField.value : null,
+                };
+                sessionStorage.setItem('agenty_task_form', JSON.stringify(formState));
+            } catch (e) {
+                // sessionStorage может быть недоступен (приватный режим браузера) —
+                // тогда поле просто сбросится, не критично.
+                console.warn('sessionStorage save failed:', e);
+            }
+        }
+
+        // Восстановление формы из sessionStorage. Вызывается на DOMContentLoaded.
+        function restoreTaskFormFromSession() {
+            try {
+                const raw = sessionStorage.getItem('agenty_task_form');
+                if (!raw) return;
+                const formState = JSON.parse(raw);
+                if (formState.task) {
+                    const taskField = document.getElementById('task');
+                    if (taskField) taskField.value = formState.task;
+                }
+                if (formState.context) {
+                    const ctxField = document.getElementById('context');
+                    if (ctxField) ctxField.value = formState.context;
+                }
+                if (formState.domain) {
+                    const radio = document.querySelector(`input[name="domain"][value="${formState.domain}"]`);
+                    if (radio) radio.checked = true;
+                }
+                // Сразу удаляем — это одноразовое восстановление после reload-а
+                sessionStorage.removeItem('agenty_task_form');
+            } catch (e) {
+                console.warn('sessionStorage restore failed:', e);
+            }
+        }
+        // Восстанавливаем поля при загрузке страницы
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', restoreTaskFormFromSession);
+        } else {
+            restoreTaskFormFromSession();
+        }
+        // Сбрасываем флаг перезагрузки — страница загружена заново
+        sessionStorage.removeItem('agenty_reload_scheduled');
+        // Флаг: пользователь взаимодействует со страницей (скроллит логи или вводит текст)
+        let userIsInteracting = false;
+
+        // Периодически обновляем блок лимитов (раз в 30 секунд)
+        async function refreshUsage() {
+            try {
+                const r = await fetch('/api/usage');
+                const d = await r.json();
+                const el = document.getElementById('usageInline');
+                if (!el) return;
+                const dU = d.limits.daily_used, dL = d.limits.daily_limit;
+                const mU = d.limits.monthly_used, mL = d.limits.monthly_limit;
+                el.innerHTML =
+                    dU + ' запр.' + (dL ? ' / ' + dL : '') +
+                    '<br><span style="font-size:.9rem;color:var(--text-secondary);">' +
+                    mU + ' ток.' + (mL ? ' / ' + mL : '') + '</span>';
+            } catch (e) { /* глотаем — это фон */ }
+        }
+        setInterval(refreshUsage, 30000);
+
+        // ========== КНОПКА СТОП ==========
+        // Жёсткая остановка: UI разблокируется немедленно после клика,
+        // не дожидается ответа сервера. Фоновый тред CrewAI пусть доработает
+        // свой текущий tool-вызов сам — мы его уже не ждём.
+        async function stopTask() {
+            if (!confirm('Остановить текущую задачу? UI разблокируется сразу. Агенты в фоне доработают текущий tool-вызов и завершатся (это может занять до минуты).')) return;
+
+            // Шаг 1. Немедленно обновляем UI — не ждём ответа сервера.
+            // Раньше пользователь жаловался что "никак не остановить" — это потому
+            // что мы только меняли надпись на кнопке и ждали следующего checkStatus.
+            // Если бэк или CrewAI зависли — UI оставался залочен. Теперь не зависим.
+            statusBox.className = 'status-box error';
+            statusBadge.textContent = 'Остановлено';
+            statusBadge.className = 'status-badge error';
+            progressText.textContent = 'Остановлено пользователем';
+            resultText.style.display = 'none';
+            submitBtn.disabled = false;
+
+            // Скрываем кнопку Стоп, сбрасываем её состояние
+            if (stopBtn) {
+                stopBtn.style.display = 'none';
+                stopBtn.disabled = false;
+                stopBtn.textContent = '⏹ Стоп';
+            }
+
+            // Останавливаем интервал опроса статуса. Логи продолжают идти —
+            // пользователь увидит как фоновый тред доработает.
+            if (checkInterval) {
+                clearInterval(checkInterval);
+                checkInterval = null;
+            }
+
+            // Все агенты — в "ожидание" (визуально)
+            updateAgentStatus('analyst',  'idle', 'Остановлено');
+            updateAgentStatus('coder',    'idle', 'Остановлено');
+            updateAgentStatus('techlead', 'idle', 'Остановлено');
+
+            showToast('Задача остановлена. Можно запускать новую.', 'warning');
+
+            // Шаг 2. Уведомляем сервер (не ждём результата). Если запрос упадёт
+            // или сервер зависнет — UI всё равно разблокирован.
+            fetch('/api/stop', { method: 'POST' })
+                .catch(e => console.warn('Stop request failed (UI already updated):', e));
+        }
+
+        // ========== ЛОГИ АГЕНТОВ ==========
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function appendLogLine(entry) {
+            // entry = {seq, ts, text, level}
+            const colorByLevel = {
+                'err':  '#ff6b6b',
+                'warn': '#ffab40',
+                'info': '#d0d0d0',
+            };
+            const color = colorByLevel[entry.level] || '#d0d0d0';
+            const line = document.createElement('div');
+            line.style.whiteSpace = 'pre-wrap';
+            line.style.wordBreak = 'break-word';
+
+            // Длинные JSON-ответы сворачиваем, чтобы лог не превращался в простыню
+            const LONG_THRESHOLD = 200;
+            if (entry.text.length > LONG_THRESHOLD) {
+                const preview = escapeHtml(entry.text.slice(0, 120));
+                const rest = escapeHtml(entry.text.slice(120));
+                line.innerHTML = '<span style="color:#666;">[' + entry.ts + ']</span> '
+                    + '<span style="color:' + color + ';">' + preview
+                    + '<span class="log-more" style="display:none;">' + rest + '</span>'
+                    + ' <a href="#" class="log-toggle" style="color:#4fc3f7; text-decoration:none;">'
+                    + '[+' + (entry.text.length - 120) + ' симв, развернуть]</a>'
+                    + '</span>';
+                // Обработчик клика на раскрытие
+                setTimeout(() => {
+                    const toggle = line.querySelector('.log-toggle');
+                    const more = line.querySelector('.log-more');
+                    if (toggle && more) {
+                        toggle.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const isOpen = more.style.display !== 'none';
+                            more.style.display = isOpen ? 'none' : 'inline';
+                            toggle.textContent = isOpen
+                                ? '[+' + (entry.text.length - 120) + ' симв, развернуть]'
+                                : '[свернуть]';
+                        });
+                    }
+                }, 0);
+            } else {
+                line.innerHTML = '<span style="color:#666;">[' + entry.ts + ']</span> '
+                               + '<span style="color:' + color + ';">' + escapeHtml(entry.text) + '</span>';
+            }
+            logsBox.appendChild(line);
+        }
+
+        async function pollLogs() {
+            try {
+                const r = await fetch('/api/logs?since=' + lastLogSeq);
+                if (!r.ok) return;
+                const d = await r.json();
+                if (d.logs && d.logs.length > 0) {
+                    // ПЕРЕД добавлением новых строк проверяем — был ли пользователь
+                    // прокручен вниз? Если да — после добавления проскроллим вниз.
+                    // Если он отскроллил вверх (читает старые логи) — НЕ дёргаем
+                    // его положение. Раньше это давало "прыгающий" эффект:
+                    // юзер скроллит вверх, через секунду UI бросает его вниз.
+                    const wasAtBottom = (logsBox.scrollHeight - logsBox.scrollTop - logsBox.clientHeight) < 30;
+
+                    // Убираем placeholder, если он ещё висит
+                    if (logsBox.children.length === 1 &&
+                        logsBox.firstElementChild &&
+                        logsBox.firstElementChild.textContent.includes('Запустите задачу')) {
+                        logsBox.innerHTML = '';
+                    }
+                    d.logs.forEach(appendLogLine);
+                    lastLogSeq = d.last_seq;
+                    // Автоскролл — только если пользователь уже был внизу
+                    if (wasAtBottom) {
+                        logsBox.scrollTop = logsBox.scrollHeight;
+                    }
+                    // Ограничение DOM: оставляем не больше 500 строк
+                    while (logsBox.children.length > 500) {
+                        logsBox.removeChild(logsBox.firstElementChild);
+                    }
+                }
+            } catch (e) { /* фон — глотаем */ }
+        }
+
+        async function clearLogsUI() {
+            try {
+                await fetch('/api/logs/clear', { method: 'POST' });
+                logsBox.innerHTML = '<div style="color:var(--text-secondary); text-align:center; padding-top:20px;">Логи очищены.</div>';
+                lastLogSeq = 0;
+            } catch (e) {
+                showToast('Не удалось очистить логи', 'error');
+            }
+        }
+
+        // Запускаем опрос логов сразу — даже если задача ещё не запущена,
+        // логи могли накопиться от предыдущей. Частота 1 сек.
+        logsInterval = setInterval(pollLogs, 1000);
+
+        // Отслеживаем взаимодействие пользователя со страницей
+        // Если пользователь скроллит логи или вводит текст — не перезагружаем страницу
+        let userInteractionTimer = null;
+        document.addEventListener('scroll', () => {
+            userIsInteracting = true;
+            clearTimeout(userInteractionTimer);
+            userInteractionTimer = setTimeout(() => {
+                userIsInteracting = false;
+            }, 3000);
+        }, true);
+        document.addEventListener('input', () => {
+            userIsInteracting = true;
+            clearTimeout(userInteractionTimer);
+            userInteractionTimer = setTimeout(() => {
+                userIsInteracting = false;
+            }, 3000);
+        });
+
+        // Проверяем статус при загрузке
+        checkStatus();
+    </script>
+</body>
+</html>
